@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>로그인 · 샐러데이 관리자</title>
+  <link rel="stylesheet" th:href="@{/admin/assets/admin.css}">
+</head>
+<body>
+<div class="login">
+  <section class="login-art">
+    <div class="brand"><span class="brand-mark">🥗</span><span>샐러데이<small>BACK OFFICE</small></span></div>
+    <div>
+      <h1>오늘 주문과 재고를 한 화면에서.</h1>
+      <p>결제된 주문 전달, 환불, 메뉴와 재고 관리를 여기서 처리합니다.</p>
+    </div>
+  </section>
+  <section class="login-panel">
+    <form class="login-card stack" th:action="@{/admin/login}" method="post">
+      <div>
+        <h2>관리자 로그인</h2>
+        <p class="muted" style="margin:0">매장 관리자 계정으로 로그인하세요.</p>
+      </div>
+      <div class="flash err" role="alert" th:if="${param.error}">아이디 또는 비밀번호가 올바르지 않습니다.</div>
+      <div class="flash ok" role="status" th:if="${param.logout}">로그아웃했습니다.</div>
+      <label class="field"><span>아이디</span>
+        <input type="text" name="username" autocomplete="username" required autofocus>
+      </label>
+      <label class="field"><span>비밀번호</span>
+        <input type="password" name="password" autocomplete="current-password" required>
+      </label>
+      <button class="btn primary lg" type="submit">로그인</button>
+    </form>
+  </section>
+</div>
+</body>
+</html>

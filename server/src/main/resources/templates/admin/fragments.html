@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+<span th:fragment="status(s)" th:switch="${s.name()}">
+  <span th:case="'PAID'" class="badge info" th:text="${@fmt.status(s)}">결제 완료</span>
+  <span th:case="'COMPLETED'" class="badge ok" th:text="${@fmt.status(s)}">전달 완료</span>
+  <span th:case="'CANCELLED'" class="badge danger" th:text="${@fmt.status(s)}">취소</span>
+  <span th:case="'PAYMENT_FAILED'" class="badge warn" th:text="${@fmt.status(s)}">결제 실패</span>
+  <span th:case="*" class="badge" th:text="${@fmt.status(s)}">결제 대기</span>
+</span>
+</body>
+</html>

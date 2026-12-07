@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: page('대시보드', ~{::main})}">
+<body>
+<main>
+  <div class="page-head">
+    <div>
+      <h1>오늘의 매장</h1>
+      <p th:text="${#temporals.format(dash.today, 'yyyy년 M월 d일 (E)')}">2026년 12월 7일</p>
+    </div>
+    <a class="btn" th:href="@{/admin/orders}">전체 주문 보기</a>
+  </div>
+
+  <div class="stats">
+    <div class="card stat accent">
+      <div class="label">전달 대기</div>
+      <div class="value" th:text="${dash.counts[T(com.saladay.domain.order.OrderStatus).PAID]}">0</div>
+    </div>
+    <div class="card stat">
+      <div class="label">전달 완료</div>
+      <div class="value" th:text="${dash.counts[T(com.saladay.domain.order.OrderStatus).COMPLETED]}">0</div>
+    </div>
+    <div class="card stat">
+      <div class="label">결제 대기</div>
+      <div class="value" th:text="${dash.counts[T(com.saladay.domain.order.OrderStatus).CREATED]}">0</div>
+    </div>
+    <div class="card stat">
+      <div class="label">취소 · 실패</div>
+      <div class="value" th:text="${dash.counts[T(com.saladay.domain.order.OrderStatus).CANCELLED] + dash.counts[T(com.saladay.domain.order.OrderStatus).PAYMENT_FAILED]}">0</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <section class="card">
+      <div class="card-head">
+        <h2>전달 대기 주문</h2>
+        <span class="muted small">새 주문이 들어오면 바로 갱신</span>
+      </div>
+      <div class="empty" th:if="${dash.waiting.isEmpty()}">전달할 주문이 없습니다.</div>
+      <div class="table-wrap" th:unless="${dash.waiting.isEmpty()}">
+        <table>
+          <thead><tr><th>번호</th><th>주문</th><th>결제</th><th class="num">금액</th><th></th></tr></thead>
+          <tbody>
+          <tr th:each="o : ${dash.waiting}">
+            <td><span class="pickup" th:text="${o.pickupNumber}">12</span></td>
+            <td><a th:href="@{/admin/orders/{id}(id=${o.id})}" th:text="${o.orderName}">불고기 샐러드 외 1건</a></td>
+            <td class="muted small" th:text="${@fmt.time(o.paidAt)}">12:30</td>
+            <td class="num" th:text="${@fmt.won(o.payableAmount)}">19,000원</td>
+            <td class="num">
+              <form class="inline" th:action="@{/admin/orders/{id}/complete(id=${o.id})}" method="post">
+                <input type="hidden" name="returnTo" value="/admin">
+                <button class="btn primary sm" type="submit">전달 완료</button>
+              </form>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>재고 주의</h2>
+        <a class="small" th:href="@{/admin/stock}">재고 관리 →</a>
+      </div>
+      <div class="empty" th:if="${dash.lowStock.isEmpty()}">알림 기준 이하인 메뉴가 없습니다.</div>
+      <div class="table-wrap" th:unless="${dash.lowStock.isEmpty()}">
+        <table>
+          <thead><tr><th>메뉴</th><th class="num">재고</th><th>상태</th></tr></thead>
+          <tbody>
+          <tr th:each="inv : ${dash.lowStock}">
+            <td><a th:href="@{'/admin/stock#menu-' + ${inv.menuId}}" th:text="${inv.menu.name}">메뉴</a></td>
+            <td class="num" th:text="${inv.stockQuantity}">0</td>
+            <td>
+              <span class="badge danger" th:if="${inv.soldOut}">품절</span>
+              <span class="badge warn" th:unless="${inv.soldOut}">부족</span>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

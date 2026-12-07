@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: page('주문 상세', ~{::main})}">
+<body>
+<main th:with="o=${order.summary}">
+  <div class="page-head">
+    <div>
+      <div class="crumb"><a th:href="@{/admin/orders}">주문</a> / 상세</div>
+      <h1><span class="pickup" th:text="${o.pickupNumber}">1</span> <span th:text="${o.orderName}">주문명</span></h1>
+      <p><span th:replace="~{admin/fragments :: status(${o.status})}"></span>
+        <span class="muted small" th:text="${o.orderNumber}">ORD</span></p>
+    </div>
+    <div class="actions" th:if="${o.status.name() == 'PAID'}">
+      <form class="inline" th:action="@{/admin/orders/{id}/complete(id=${o.id})}" method="post">
+        <button class="btn primary lg" type="submit">전달 완료</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="stack">
+      <section class="card">
+        <div class="card-head"><h2>주문 내역</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>메뉴</th><th class="num">단가</th><th class="num">수량</th><th class="num">할인</th><th class="num">금액</th></tr></thead>
+            <tbody>
+            <tr th:each="i : ${order.items}">
+              <td>
+                <strong th:text="${i.menuName}">메뉴</strong>
+                <div class="muted small" th:unless="${i.options.isEmpty()}" th:text="${#strings.listJoin(i.options, ', ')}">옵션</div>
+              </td>
+              <td class="num" th:text="${@fmt.won(i.unitPrice + i.optionsPrice)}">0원</td>
+              <td class="num" th:text="${i.quantity}">1</td>
+              <td class="num" th:text="${i.discountAmount > 0 ? '-' + @fmt.won(i.discountAmount) : '-'}">-</td>
+              <td class="num" th:text="${@fmt.won(i.lineTotal)}">0원</td>
+            </tr>
+            <tr><td colspan="4">상품 합계</td><td class="num" th:text="${@fmt.won(order.subtotalAmount)}">0원</td></tr>
+            <tr th:if="${order.pointsUsed > 0}"><td colspan="4">포인트 사용</td><td class="num" th:text="'-' + ${@fmt.won(order.pointsUsed)}">0원</td></tr>
+            <tr class="total-row"><td colspan="4">결제 금액</td><td class="num" th:text="${@fmt.won(o.payableAmount)}">0원</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card" th:unless="${order.points.isEmpty()}">
+        <div class="card-head"><h2>포인트 내역</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>구분</th><th>내용</th><th>시각</th><th class="num">포인트</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${order.points}">
+              <td><span class="badge" th:text="${p.type}">EARN</span></td>
+              <td class="small" th:text="${p.description}">설명</td>
+              <td class="small muted" th:text="${@fmt.dateTime(p.createdAt)}">-</td>
+              <td class="num" th:text="${p.amount > 0 ? '+' + p.amount : p.amount}">0</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div class="stack">
+      <section class="card">
+        <div class="card-head"><h2>결제 정보</h2></div>
+        <div class="card-body">
+          <dl class="kv">
+            <dt>영업일</dt><dd th:text="${o.businessDate}">-</dd>
+            <dt>주문 시각</dt><dd th:text="${@fmt.dateTime(o.createdAt)}">-</dd>
+            <dt>결제 시각</dt><dd th:text="${@fmt.dateTime(o.paidAt)}">-</dd>
+            <dt>결제수단</dt><dd th:text="${o.paymentMethod ?: '-'}">-</dd>
+            <dt>회원</dt><dd th:text="${order.memberPhone ?: '비회원'}">-</dd>
+            <dt>전달 완료</dt><dd th:text="${@fmt.dateTime(order.completedAt)}">-</dd>
+            <th:block th:if="${order.cancelledAt != null}">
+              <dt>취소 시각</dt><dd th:text="${@fmt.dateTime(order.cancelledAt)}">-</dd>
+              <dt>취소 사유</dt><dd th:text="${order.cancelReason ?: order.failureReason ?: '-'}">-</dd>
+              <dt>환불 금액</dt><dd th:text="${@fmt.won(order.refundedAmount)}">-</dd>
+            </th:block>
+            <th:block th:if="${order.cancelledAt == null and order.failureReason != null}">
+              <dt>실패 사유</dt><dd th:text="${order.failureReason}">-</dd>
+            </th:block>
+          </dl>
+        </div>
+      </section>
+
+      <section class="card" th:if="${o.status.name() == 'PAID'}">
+        <div class="card-head"><h2>취소 · 환불</h2></div>
+        <form class="card-body stack" th:action="@{/admin/orders/{id}/refund(id=${o.id})}" method="post"
+              th:data-confirm="|${o.pickupNumber}번 주문을 취소하고 ${#numbers.formatInteger(o.payableAmount, 1, 'COMMA')}원을 환불할까요? 되돌릴 수 없습니다.|">
+          <p class="muted small" style="margin:0">토스 결제를 전액 취소하고, 적립·사용 포인트와 재고를 되돌립니다.</p>
+          <label class="field"><span>취소 사유</span>
+            <input type="text" name="reason" maxlength="200" placeholder="예: 고객 요청, 재료 소진">
+          </label>
+          <button class="btn danger solid" type="submit" th:text="|${@fmt.won(o.payableAmount)} 환불하고 취소|">환불</button>
+        </form>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>

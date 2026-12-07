@@ -1,0 +1,30 @@
+# Local development infrastructure for the Saladay server (server/).
+#   docker compose up -d
+# Credentials come from env vars (or a .env file next to this file) with dev defaults
+# that match server/src/main/resources/application.yml.
+name: saladay
+
+services:
+  postgres:
+    image: postgres:19
+    container_name: saladay-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-saladay}
+      POSTGRES_USER: ${DB_USERNAME:-saladay}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-saladay}
+      TZ: Asia/Seoul
+    ports:
+      - "${DB_PORT:-5433}:5432"
+    volumes:
+      # PostgreSQL 18+ images keep data in a versioned sub directory of /var/lib/postgresql.
+      - saladay-pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  saladay-pgdata:

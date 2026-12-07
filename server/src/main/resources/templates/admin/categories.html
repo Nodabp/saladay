@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: page('카테고리', ~{::main})}">
+<body>
+<main>
+  <div class="page-head">
+    <div>
+      <h1>카테고리</h1>
+      <p>키오스크 상단 탭 순서와 노출을 정합니다. 메뉴가 남아 있으면 삭제할 수 없습니다.</p>
+    </div>
+  </div>
+  <div class="grid-2">
+    <section class="card">
+      <div class="empty" th:if="${categories.isEmpty()}">카테고리가 없습니다.</div>
+      <div class="table-wrap" th:unless="${categories.isEmpty()}">
+        <table>
+          <thead><tr><th>이름</th><th>순서</th><th>노출</th><th class="num">메뉴</th><th></th></tr></thead>
+          <tbody>
+          <tr th:each="c : ${categories}">
+            <td colspan="3">
+              <form class="actions" th:id="'cat-' + ${c.id}" th:action="@{/admin/categories/{id}(id=${c.id})}" method="post">
+                <input type="text" name="name" th:value="${c.name}" maxlength="50" required style="max-width:200px" aria-label="이름">
+                <input class="tight" type="number" name="sortOrder" min="0" th:value="${c.sortOrder}" aria-label="순서">
+                <label class="check"><input type="checkbox" name="active" value="true" th:checked="${c.active}"> 노출</label>
+                <input type="hidden" name="_active" value="on">
+                <button class="btn sm" type="submit">저장</button>
+              </form>
+            </td>
+            <td class="num"><a th:href="@{/admin/menus(categoryId=${c.id})}" th:text="${c.menuCount}">0</a></td>
+            <td class="num">
+              <form class="inline" th:if="${c.menuCount == 0}" th:action="@{/admin/categories/{id}/delete(id=${c.id})}"
+                    method="post" data-confirm="이 카테고리를 삭제할까요?">
+                <button class="btn sm danger" type="submit">삭제</button>
+              </form>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>카테고리 추가</h2></div>
+      <form class="card-body fields" th:action="@{/admin/categories}" method="post" th:object="${form}">
+        <label class="field" th:classappend="${#fields.hasErrors('name')} ? 'has-err'"><span>이름</span>
+          <input type="text" th:field="*{name}" maxlength="50" required>
+          <span class="err" th:errors="*{name}"></span>
+        </label>
+        <label class="field"><span>정렬 순서</span>
+          <input type="number" th:field="*{sortOrder}" min="0">
+        </label>
+        <label class="check"><input type="checkbox" th:field="*{active}"> 키오스크에 노출</label>
+        <button class="btn primary" type="submit">추가</button>
+      </form>
+    </section>
+  </div>
+</main>
+</body>
+</html>

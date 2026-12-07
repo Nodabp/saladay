@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: page('회원 상세', ~{::main})}">
+<body>
+<main th:with="m=${member}">
+  <div class="page-head">
+    <div>
+      <div class="crumb"><a th:href="@{/admin/members}">회원</a> / 상세</div>
+      <h1 th:text="${m.phone}">010-****-0000</h1>
+      <p th:text="|가입 ${@fmt.dateTime(m.createdAt)}|">-</p>
+    </div>
+    <div class="card stat accent" style="min-width:200px">
+      <div class="label">포인트 잔액</div>
+      <div class="value" th:text="${#numbers.formatInteger(m.balance, 1, 'COMMA')} + 'P'">0P</div>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="stack">
+      <section class="card">
+        <div class="card-head"><h2>포인트 내역</h2><span class="muted small">최근 100건</span></div>
+        <div class="empty" th:if="${m.ledger.isEmpty()}">내역이 없습니다.</div>
+        <div class="table-wrap" th:unless="${m.ledger.isEmpty()}">
+          <table>
+            <thead><tr><th>시각</th><th>구분</th><th>내용</th><th>만료</th><th class="num">포인트</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${m.ledger}">
+              <td class="small muted" th:text="${@fmt.dateTime(p.createdAt)}">-</td>
+              <td th:switch="${p.type}">
+                <span th:case="'EARN'" class="badge ok">적립</span>
+                <span th:case="'USE'" class="badge info">사용</span>
+                <span th:case="'EXPIRE'" class="badge">만료</span>
+                <span th:case="*" class="badge warn">조정</span>
+              </td>
+              <td class="small">
+                <span th:text="${p.description}">-</span>
+                <div class="muted" th:if="${p.orderNumber}" th:text="${p.orderNumber}">-</div>
+              </td>
+              <td class="small muted" th:text="${p.expiresAt == null ? '-' : @fmt.dateTime(p.expiresAt)}">-</td>
+              <td class="num" th:text="${p.amount > 0 ? '+' + p.amount : p.amount}">0</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+    <div class="stack">
+      <section class="card">
+        <div class="card-head"><h2>포인트 조정</h2></div>
+        <form class="card-body fields" th:action="@{/admin/members/{id}/points(id=${m.id})}" method="post"
+              data-confirm="포인트를 조정할까요?">
+          <label class="field"><span>포인트 <span class="hint">지급은 +, 차감은 -</span></span>
+            <input type="number" name="amount" min="-1000000" max="1000000" step="1" placeholder="예: 500 또는 -300" required>
+          </label>
+          <label class="field"><span>사유</span>
+            <input type="text" name="reason" maxlength="200" placeholder="예: 적립 누락 보상" required>
+          </label>
+          <button class="btn primary" type="submit">조정</button>
+          <p class="muted small" style="margin:0">수동 지급분은 만료되지 않습니다. 잔액보다 많이 차감할 수 없습니다.</p>
+        </form>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>최근 주문</h2></div>
+        <div class="empty" th:if="${m.orders.isEmpty()}">주문이 없습니다.</div>
+        <div class="table-wrap" th:unless="${m.orders.isEmpty()}">
+          <table>
+            <tbody>
+            <tr th:each="o : ${m.orders}">
+              <td class="small muted" th:text="${o.businessDate}">-</td>
+              <td><a th:href="@{/admin/orders/{id}(id=${o.id})}" th:text="${o.orderName}">주문</a></td>
+              <td><span th:replace="~{admin/fragments :: status(${o.status})}"></span></td>
+              <td class="num" th:text="${@fmt.won(o.payableAmount)}">0원</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>

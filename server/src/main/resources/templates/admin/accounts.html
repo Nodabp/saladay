@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: page('관리자 계정', ~{::main})}">
+<body>
+<main>
+  <div class="page-head">
+    <div>
+      <h1>관리자 계정</h1>
+      <p>ADMIN은 모든 기능과 계정 관리, MANAGER는 계정 관리를 뺀 나머지를 쓸 수 있습니다. 사용 중인 ADMIN은 항상 1개 이상 남습니다.</p>
+    </div>
+  </div>
+  <div class="grid-2">
+    <section class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>아이디</th><th>권한 · 사용</th><th>비밀번호 재설정</th></tr></thead>
+          <tbody>
+          <tr th:each="a : ${accounts}">
+            <td>
+              <strong th:text="${a.username}">admin</strong>
+              <span class="badge" th:if="${a.username == currentUser}">나</span>
+              <span class="badge warn" th:unless="${a.enabled}">꺼짐</span>
+              <div class="muted small" th:text="${@fmt.dateTime(a.createdAt)}">-</div>
+            </td>
+            <td>
+              <form class="actions" th:action="@{/admin/accounts/{id}(id=${a.id})}" method="post">
+                <select name="role" aria-label="권한" style="width:auto">
+                  <option th:each="r : ${roles}" th:value="${r}" th:text="${r}" th:selected="${r == a.role}">ADMIN</option>
+                </select>
+                <label class="check"><input type="checkbox" name="enabled" value="true" th:checked="${a.enabled}"> 사용</label>
+                <button class="btn sm" type="submit">저장</button>
+              </form>
+            </td>
+            <td>
+              <form class="actions" th:action="@{/admin/accounts/{id}/password(id=${a.id})}" method="post"
+                    th:data-confirm="|${a.username} 계정의 비밀번호를 바꿀까요?|">
+                <input type="password" name="password" minlength="8" maxlength="72" placeholder="새 비밀번호" autocomplete="new-password" required style="max-width:160px" aria-label="새 비밀번호">
+                <button class="btn sm" type="submit">변경</button>
+              </form>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>계정 추가</h2></div>
+      <form class="card-body fields" th:action="@{/admin/accounts}" method="post">
+        <label class="field"><span>아이디 <span class="hint">영문·숫자·._- 3~50자</span></span>
+          <input type="text" name="username" pattern="[A-Za-z0-9._\-]{3,50}" autocomplete="off" required>
+        </label>
+        <label class="field"><span>비밀번호 <span class="hint">8자 이상</span></span>
+          <input type="password" name="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+        </label>
+        <label class="field"><span>권한</span>
+          <select name="role">
+            <option value="MANAGER">MANAGER (매장 직원)</option>
+            <option value="ADMIN">ADMIN (계정 관리 포함)</option>
+          </select>
+        </label>
+        <button class="btn primary" type="submit">추가</button>
+      </form>
+    </section>
+  </div>
+</main>
+</body>
+</html>

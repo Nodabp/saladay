@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: page('재고', ~{::main})}">
+<body>
+<main>
+  <div class="page-head">
+    <div>
+      <h1>재고</h1>
+      <p>센 수량을 입력해 저장하면 그 값으로 바뀝니다. 결제가 끝난 주문은 자동으로 재고가 빠집니다.</p>
+    </div>
+  </div>
+  <section class="card">
+    <div class="empty" th:if="${menus.isEmpty()}">등록된 메뉴가 없습니다.</div>
+    <div class="table-wrap" th:unless="${menus.isEmpty()}">
+      <table>
+        <thead><tr><th>메뉴</th><th>상태</th><th>재고</th><th>알림 기준</th><th>수동 품절</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="m : ${menus}" th:id="'menu-' + ${m.id}" th:classappend="${highlight == m.id} ? 'hl'">
+          <td>
+            <a th:href="@{/admin/menus/{id}(id=${m.id})}" th:text="${m.name}">메뉴</a>
+            <div class="muted small" th:text="${m.categoryName}">카테고리</div>
+          </td>
+          <td>
+            <span class="badge" th:unless="${m.active}">숨김</span>
+            <span class="badge danger" th:if="${m.soldOut()}">품절</span>
+            <span class="badge warn" th:if="${!m.soldOut() and m.low()}">부족</span>
+            <span class="badge ok" th:if="${!m.soldOut() and !m.low()}">충분</span>
+          </td>
+          <td colspan="4">
+            <form class="actions" th:action="@{/admin/stock/{id}(id=${m.id})}" method="post">
+              <input class="tight" type="number" name="stockQuantity" min="0" max="100000" th:value="${m.stockQuantity}" aria-label="재고" required>
+              <input class="tight" type="number" name="thresholdAlert" min="0" th:value="${m.thresholdAlert}" aria-label="알림 기준" required>
+              <label class="check"><input type="checkbox" name="soldOut" value="true" th:checked="${m.soldOutManually}"> 품절 처리</label>
+              <input type="hidden" name="_soldOut" value="on">
+              <button class="btn sm" type="submit">저장</button>
+            </form>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

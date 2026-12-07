@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:fragment="page(title, content)">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title} + ' · 샐러데이 관리자'">샐러데이 관리자</title>
+  <link rel="stylesheet" th:href="@{/admin/assets/admin.css}">
+</head>
+<body th:attr="data-refresh=${refreshSeconds},data-events=@{/admin/events}">
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="shell">
+  <aside class="side">
+    <a class="brand" th:href="@{/admin}" style="text-decoration:none">
+      <span class="brand-mark">🥗</span>
+      <span>샐러데이<small>BACK OFFICE</small></span>
+    </a>
+    <nav class="nav" aria-label="관리자 메뉴">
+      <a th:href="@{/admin}" th:classappend="${currentPath == '/admin' or currentPath == '/admin/'} ? 'on'"><span class="ico">◎</span>대시보드</a>
+      <a th:href="@{/admin/orders}" th:classappend="${#strings.startsWith(currentPath, '/admin/orders')} ? 'on'"><span class="ico">≡</span>주문</a>
+      <a th:href="@{/admin/menus}" th:classappend="${#strings.startsWith(currentPath, '/admin/menus')} ? 'on'"><span class="ico">✦</span>메뉴·옵션</a>
+      <a th:href="@{/admin/stock}" th:classappend="${#strings.startsWith(currentPath, '/admin/stock')} ? 'on'"><span class="ico">▦</span>재고</a>
+      <a th:href="@{/admin/stats}" th:classappend="${#strings.startsWith(currentPath, '/admin/stats')} ? 'on'"><span class="ico">▮</span>매출 통계</a>
+      <a th:href="@{/admin/categories}" th:classappend="${#strings.startsWith(currentPath, '/admin/categories')} ? 'on'"><span class="ico">▤</span>카테고리</a>
+      <a th:href="@{/admin/discounts}" th:classappend="${#strings.startsWith(currentPath, '/admin/discounts')} ? 'on'"><span class="ico">%</span>할인</a>
+      <a th:href="@{/admin/members}" th:classappend="${#strings.startsWith(currentPath, '/admin/members')} ? 'on'"><span class="ico">☺</span>회원·포인트</a>
+      <a th:if="${isAdmin}" th:href="@{/admin/accounts}" th:classappend="${#strings.startsWith(currentPath, '/admin/accounts')} ? 'on'"><span class="ico">⚿</span>관리자 계정</a>
+    </nav>
+    <div class="side-foot">
+      <div><span class="muted">로그인:</span> <strong th:text="${currentUser}">admin</strong>
+        · <a th:href="@{/admin/password}" style="color:inherit">비밀번호</a></div>
+      <form th:action="@{/admin/logout}" method="post"><button type="submit">로그아웃</button></form>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="flash ok" role="status" th:if="${message}" th:text="${message}">저장했습니다.</div>
+    <div class="flash err" role="alert" th:if="${error}" th:text="${error}">오류</div>
+    <th:block th:replace="${content}"/>
+  </div>
+</div>
+<script th:src="@{/admin/assets/admin.js}" defer></script>
+</body>
+</html>

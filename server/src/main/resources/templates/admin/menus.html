@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: page('메뉴', ~{::main})}">
+<body>
+<main>
+  <div class="page-head">
+    <div>
+      <h1>메뉴 · 옵션</h1>
+      <p>키오스크에 보이는 메뉴와 옵션, 이미지를 관리합니다.</p>
+    </div>
+    <a class="btn primary" th:href="@{/admin/menus/new(categoryId=${categoryId})}">+ 메뉴 등록</a>
+  </div>
+
+  <section class="card">
+    <form class="filters" th:action="@{/admin/menus}" method="get">
+      <label class="field"><span>카테고리</span>
+        <select name="categoryId" onchange="this.form.submit()">
+          <option value="">전체</option>
+          <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"
+                  th:selected="${c.id == categoryId}">카테고리</option>
+        </select>
+      </label>
+      <noscript><button class="btn" type="submit">보기</button></noscript>
+    </form>
+    <div class="empty" th:if="${menus.isEmpty()}">등록된 메뉴가 없습니다.</div>
+    <div class="table-wrap" th:unless="${menus.isEmpty()}">
+      <table>
+        <thead><tr><th></th><th>메뉴</th><th>카테고리</th><th class="num">가격</th><th class="num">옵션</th><th class="num">재고</th><th>키오스크</th></tr></thead>
+        <tbody>
+        <tr th:each="m : ${menus}">
+          <td class="thumb">
+            <img th:if="${m.imageUrl}" th:src="${m.imageUrl}" alt="" loading="lazy">
+            <span class="ph" th:unless="${m.imageUrl}">없음</span>
+          </td>
+          <td><a th:href="@{/admin/menus/{id}(id=${m.id})}"><strong th:text="${m.name}">메뉴</strong></a></td>
+          <td class="muted" th:text="${m.categoryName}">샐러드</td>
+          <td class="num" th:text="${@fmt.won(m.price)}">0원</td>
+          <td class="num" th:text="${m.optionCount}">0</td>
+          <td class="num" th:text="${m.hasInventory ? m.stockQuantity : '-'}">0</td>
+          <td>
+            <span class="badge" th:unless="${m.active}">숨김</span>
+            <span class="badge danger" th:if="${m.active and m.soldOut()}">품절</span>
+            <span class="badge warn" th:if="${m.active and !m.soldOut() and m.low()}">부족</span>
+            <span class="badge ok" th:if="${m.active and !m.soldOut() and !m.low()}">판매 중</span>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

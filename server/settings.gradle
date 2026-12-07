@@ -1,0 +1,6 @@
+plugins {
+    // Lets Gradle auto-download the JDK requested by java.toolchain (Java 25).
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+rootProject.name = 'saladay-server'

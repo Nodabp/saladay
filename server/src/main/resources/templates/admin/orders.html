@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: page('주문', ~{::main})}">
+<body>
+<main>
+  <div class="page-head">
+    <div>
+      <h1>주문</h1>
+      <p>영업일 기준으로 조회합니다. 픽업 번호나 주문번호로 찾을 수 있습니다.</p>
+    </div>
+  </div>
+
+  <section class="card">
+    <form class="filters" th:action="@{/admin/orders}" method="get" th:object="${search}">
+      <label class="field"><span>시작일</span><input type="date" th:field="*{from}"></label>
+      <label class="field"><span>종료일</span><input type="date" th:field="*{to}"></label>
+      <label class="field"><span>상태</span>
+        <select th:field="*{status}">
+          <option value="">전체</option>
+          <option th:each="s : ${statuses}" th:value="${s}" th:text="${@fmt.status(s)}">상태</option>
+        </select>
+      </label>
+      <label class="field grow"><span>검색</span>
+        <input type="search" th:field="*{keyword}" placeholder="픽업 번호 또는 주문번호">
+      </label>
+      <div class="actions">
+        <button class="btn primary" type="submit">조회</button>
+        <a class="btn" th:href="@{/admin/orders}">오늘</a>
+      </div>
+    </form>
+
+    <div class="empty" th:if="${page.isEmpty()}">조건에 맞는 주문이 없습니다.</div>
+    <div class="table-wrap" th:unless="${page.isEmpty()}">
+      <table>
+        <thead>
+        <tr><th>영업일</th><th>번호</th><th>주문</th><th>상태</th><th>결제수단</th><th>주문 시각</th><th class="num">결제 금액</th><th></th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="o : ${page.content}">
+          <td class="muted small" th:text="${o.businessDate}">2026-12-07</td>
+          <td><span class="pickup" th:text="${o.pickupNumber}">1</span></td>
+          <td>
+            <a th:href="@{/admin/orders/{id}(id=${o.id})}" th:text="${o.orderName}">메뉴</a>
+            <div class="muted small" th:text="${o.orderNumber}">ORD-...</div>
+          </td>
+          <td><span th:replace="~{admin/fragments :: status(${o.status})}"></span></td>
+          <td class="small" th:text="${o.paymentMethod ?: '-'}">카드</td>
+          <td class="small" th:text="${@fmt.dateTime(o.createdAt)}">12:00</td>
+          <td class="num" th:text="${@fmt.won(o.payableAmount)}">0원</td>
+          <td class="num">
+            <form class="inline" th:if="${o.status.name() == 'PAID'}"
+                  th:action="@{/admin/orders/{id}/complete(id=${o.id})}" method="post">
+              <input type="hidden" name="returnTo" th:value="${currentUrl}">
+              <button class="btn primary sm" type="submit">전달 완료</button>
+            </form>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pager" th:if="${page.totalPages > 1}">
+      <span class="muted small" th:text="|${page.number + 1} / ${page.totalPages} 페이지 · 총 ${page.totalElements}건|">1 / 2</span>
+      <div class="actions">
+        <a class="btn sm" th:if="${page.hasPrevious()}"
+           th:href="@{/admin/orders(from=${search.from},to=${search.to},status=${search.status},keyword=${search.keyword},page=${page.number - 1})}">이전</a>
+        <a class="btn sm" th:if="${page.hasNext()}"
+           th:href="@{/admin/orders(from=${search.from},to=${search.to},status=${search.status},keyword=${search.keyword},page=${page.number + 1})}">다음</a>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,12 @@
+Local configuration after credential cleanup
+
+Historical credential literals have been removed. Do not restore old configuration files or merge the old Git history.
+Previously published credentials must be revoked at the service provider; history cleanup does not revoke them.
+Provide real secrets through local environment variables or a secret manager. Never commit their values.
+For Vite, copy .env.example to .env locally and use your own test client key and a suitable customer identifier.
+VITE_ variables are visible to browsers: never place server-side secret keys in them.
+Server property placeholders without defaults require environment configuration before the application can run.
+This cleanup does not fix the authorization/payment logic issues identified in the separate security review.
+Build, database integration, OAuth, FTP, SMS, and payment execution have not been validated by this cleanup.
+
+Environment variable names used in this branch:

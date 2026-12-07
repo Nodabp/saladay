@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: page(${discountId != null ? '할인 수정' : '할인 등록'}, ~{::main})}">
+<body>
+<main>
+  <div class="page-head">
+    <div>
+      <div class="crumb"><a th:href="@{/admin/discounts}">할인</a> / <span th:text="${discountId != null ? '수정' : '등록'}">등록</span></div>
+      <h1 th:text="${discountId != null ? form.name : '새 할인'}">새 할인</h1>
+    </div>
+    <form class="inline" th:if="${discountId != null}" th:action="@{/admin/discounts/{id}/delete(id=${discountId})}"
+          method="post" data-confirm="이 할인을 삭제할까요? 지난 주문의 할인 기록은 남습니다.">
+      <button class="btn danger" type="submit">할인 삭제</button>
+    </form>
+  </div>
+
+  <form class="grid-2" th:action="${discountId != null} ? @{/admin/discounts/{id}(id=${discountId})} : @{/admin/discounts}"
+        method="post" th:object="${form}">
+    <section class="card">
+      <div class="card-head"><h2>할인 내용</h2></div>
+      <div class="card-body fields two">
+        <label class="field full" th:classappend="${#fields.hasErrors('name')} ? 'has-err'"><span>이름 <span class="hint">영수증·주문 내역에 표시</span></span>
+          <input type="text" th:field="*{name}" maxlength="100" required>
+          <span class="err" th:errors="*{name}"></span>
+        </label>
+        <label class="field"><span>방식</span>
+          <select th:field="*{type}">
+            <option value="PERCENT">정률 (%)</option>
+            <option value="FIXED_AMOUNT">정액 (원)</option>
+          </select>
+        </label>
+        <label class="field" th:classappend="${#fields.hasErrors('value')} ? 'has-err'"><span>값 <span class="hint">% 또는 원, 메뉴 기본가 기준</span></span>
+          <input type="number" th:field="*{value}" min="1" required>
+          <span class="err" th:errors="*{value}"></span>
+        </label>
+        <label class="field"><span>적용 대상</span>
+          <select th:field="*{targetType}" id="targetType">
+            <option value="ALL">전체 메뉴</option>
+            <option value="CATEGORY">카테고리</option>
+            <option value="MENU">메뉴 하나</option>
+          </select>
+        </label>
+        <div class="field">
+          <label class="field" data-target="CATEGORY" th:classappend="${#fields.hasErrors('targetCategoryId')} ? 'has-err'"><span>카테고리</span>
+            <select th:field="*{targetCategoryId}">
+              <option value="">선택</option>
+              <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}">카테고리</option>
+            </select>
+            <span class="err" th:errors="*{targetCategoryId}"></span>
+          </label>
+          <label class="field" data-target="MENU" th:classappend="${#fields.hasErrors('targetMenuId')} ? 'has-err'"><span>메뉴</span>
+            <select th:field="*{targetMenuId}">
+              <option value="">선택</option>
+              <option th:each="m : ${menus}" th:value="${m.id}" th:text="|${m.categoryName} · ${m.name}|">메뉴</option>
+            </select>
+            <span class="err" th:errors="*{targetMenuId}"></span>
+          </label>
+        </div>
+        <label class="field"><span>시작 <span class="hint">비우면 바로</span></span>
+          <input type="datetime-local" th:field="*{startsAt}">
+        </label>
+        <label class="field" th:classappend="${#fields.hasErrors('endsAt')} ? 'has-err'"><span>종료 <span class="hint">비우면 계속</span></span>
+          <input type="datetime-local" th:field="*{endsAt}">
+          <span class="err" th:errors="*{endsAt}"></span>
+        </label>
+        <div class="form-foot full">
+          <label class="check"><input type="checkbox" th:field="*{active}"> 사용</label>
+          <button class="btn primary lg" type="submit" th:text="${discountId != null ? '저장' : '등록'}">저장</button>
+        </div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>여러 할인이 겹칠 때</h2></div>
+      <div class="card-body stack">
+        <label class="field" th:classappend="${#fields.hasErrors('priority')} ? 'has-err'"><span>우선순위 <span class="hint">작을수록 먼저</span></span>
+          <input type="number" th:field="*{priority}" min="0" max="1000">
+          <span class="err" th:errors="*{priority}"></span>
+        </label>
+        <label class="check"><input type="checkbox" th:field="*{stackable}"> 다른 할인과 중복 적용</label>
+        <p class="muted small" style="margin:0">한 메뉴에 걸리는 할인 중 <strong>단독</strong> 할인이 하나라도 있으면 우선순위가 가장 높은 단독 할인 하나만 적용됩니다. 모두 중복 가능일 때만 전부 차례로 적용되며, 메뉴 가격 아래로는 내려가지 않습니다.</p>
+      </div>
+    </section>
+  </form>
+  <script>
+    (function () {
+      var select = document.getElementById('targetType');
+      function sync() {
+        document.querySelectorAll('[data-target]').forEach(function (el) {
+          el.style.display = el.getAttribute('data-target') === select.value ? '' : 'none';
+        });
+      }
+      select.addEventListener('change', sync);
+      sync();
+    })();
+  </script>
+</main>
+</body>
+</html>

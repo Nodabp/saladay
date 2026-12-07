@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: page('할인', ~{::main})}">
+<body>
+<main>
+  <div class="page-head">
+    <div>
+      <h1>할인 정책</h1>
+      <p>키오스크 가격 계산에 바로 반영됩니다. 옵션 가격에는 할인이 붙지 않습니다.</p>
+    </div>
+    <a class="btn primary" th:href="@{/admin/discounts/new}">+ 할인 등록</a>
+  </div>
+  <section class="card">
+    <div class="empty" th:if="${discounts.isEmpty()}">등록된 할인이 없습니다.</div>
+    <div class="table-wrap" th:unless="${discounts.isEmpty()}">
+      <table>
+        <thead><tr><th>이름</th><th>할인</th><th>대상</th><th>기간</th><th class="num">우선순위</th><th>중복</th><th>상태</th></tr></thead>
+        <tbody>
+        <tr th:each="d : ${discounts}">
+          <td><a th:href="@{/admin/discounts/{id}(id=${d.id})}"><strong th:text="${d.name}">이름</strong></a></td>
+          <td th:text="${d.valueLabel}">10%</td>
+          <td class="small" th:text="${d.targetLabel}">전체</td>
+          <td class="small muted">
+            <span th:text="${d.startsAt == null ? '처음부터' : @fmt.dateTime(d.startsAt)}">-</span> ~
+            <span th:text="${d.endsAt == null ? '계속' : @fmt.dateTime(d.endsAt)}">-</span>
+          </td>
+          <td class="num" th:text="${d.priority}">0</td>
+          <td class="small" th:text="${d.stackable ? '가능' : '단독'}">단독</td>
+          <td th:switch="${d.state.name()}">
+            <span th:case="'ACTIVE'" class="badge ok">적용 중</span>
+            <span th:case="'SCHEDULED'" class="badge info">예정</span>
+            <span th:case="'ENDED'" class="badge">종료</span>
+            <span th:case="*" class="badge warn">꺼짐</span>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

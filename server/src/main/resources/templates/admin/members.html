@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: page('회원', ~{::main})}">
+<body>
+<main>
+  <div class="page-head">
+    <div>
+      <h1>회원 · 포인트</h1>
+      <p>키오스크에서 휴대폰 번호로 적립한 회원입니다. 번호는 가려서 보여 주며, 전체 번호나 끝 4자리로 찾을 수 있습니다.</p>
+    </div>
+  </div>
+  <section class="card">
+    <form class="filters" th:action="@{/admin/members}" method="get">
+      <label class="field grow"><span>휴대폰 번호</span>
+        <input type="search" name="q" th:value="${q}" inputmode="numeric" placeholder="예: 5678 또는 01012345678">
+      </label>
+      <div class="actions"><button class="btn primary" type="submit">찾기</button></div>
+    </form>
+    <div class="empty" th:if="${page.isEmpty()}">회원이 없습니다.</div>
+    <div class="table-wrap" th:unless="${page.isEmpty()}">
+      <table>
+        <thead><tr><th>휴대폰</th><th>이름</th><th>가입</th><th class="num">포인트</th></tr></thead>
+        <tbody>
+        <tr th:each="m : ${page.content}">
+          <td><a th:href="@{/admin/members/{id}(id=${m.id})}" th:text="${m.phone}">010-****-0000</a></td>
+          <td th:text="${m.name ?: '-'}">-</td>
+          <td class="small muted" th:text="${@fmt.dateTime(m.createdAt)}">-</td>
+          <td class="num" th:text="${#numbers.formatInteger(m.balance, 1, 'COMMA')} + 'P'">0P</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pager" th:if="${page.totalPages > 1}">
+      <span class="muted small" th:text="|${page.number + 1} / ${page.totalPages} 페이지 · 총 ${page.totalElements}명|">1/1</span>
+      <div class="actions">
+        <a class="btn sm" th:if="${page.hasPrevious()}" th:href="@{/admin/members(q=${q},page=${page.number - 1})}">이전</a>
+        <a class="btn sm" th:if="${page.hasNext()}" th:href="@{/admin/members(q=${q},page=${page.number + 1})}">다음</a>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

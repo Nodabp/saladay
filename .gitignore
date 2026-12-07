@@ -1,0 +1,19 @@
+.cache/
+.downloads/
+.import/
+**/.gradle/
+**/build/
+**/node_modules/
+**/dist/
+**/.env
+**/.env.local
+**/application-private.properties
+*.log
+
+# 예전 프로젝트 원본(참고용, 이 저장소에는 올리지 않음)
+/api/
+/admin/
+/scripts/
+/local.env.example.ps1
+/docs/sources.json
+/docs/verification.md

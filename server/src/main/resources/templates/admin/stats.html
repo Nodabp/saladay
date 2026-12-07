@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: page('매출 통계', ~{::main})}">
+<body>
+<main th:with="r=${report}">
+  <div class="page-head">
+    <div>
+      <h1>매출 통계</h1>
+      <p>결제 완료·전달 완료 주문을 영업일 기준, 실제 결제 금액으로 집계합니다. 환불된 주문은 매출에서 빠지고 따로 표시됩니다.</p>
+    </div>
+  </div>
+
+  <section class="card" style="margin-bottom:18px">
+    <form class="filters" th:action="@{/admin/stats}" method="get" th:object="${search}">
+      <label class="field"><span>시작일</span><input type="date" th:field="*{from}" required></label>
+      <label class="field"><span>종료일</span><input type="date" th:field="*{to}" required></label>
+      <label class="field"><span>추이 단위</span>
+        <select th:field="*{unit}">
+          <option value="DAY">일별</option>
+          <option value="WEEK">주별</option>
+          <option value="MONTH">월별</option>
+        </select>
+      </label>
+      <div class="actions"><button class="btn primary" type="submit">조회</button></div>
+      <div class="actions presets">
+        <a class="btn sm" th:href="@{/admin/stats(from=${today},to=${today})}">오늘</a>
+        <a class="btn sm" th:href="@{/admin/stats(from=${today.minusDays(6)},to=${today})}">최근 7일</a>
+        <a class="btn sm" th:href="@{/admin/stats(from=${today.withDayOfMonth(1)},to=${today})}">이번 달</a>
+        <a class="btn sm" th:href="@{/admin/stats(from=${today.minusMonths(1).withDayOfMonth(1)},to=${today.withDayOfMonth(1).minusDays(1)})}">지난 달</a>
+        <a class="btn sm" th:href="@{/admin/stats(from=${today.withDayOfYear(1)},to=${today},unit='MONTH')}">올해</a>
+      </div>
+    </form>
+  </section>
+
+  <div class="stats">
+    <div class="card stat accent">
+      <div class="label">매출</div>
+      <div class="value" th:text="${@fmt.won(r.sales)}">0원</div>
+    </div>
+    <div class="card stat">
+      <div class="label">주문 수</div>
+      <div class="value" th:text="${r.orderCount} + '건'">0건</div>
+    </div>
+    <div class="card stat">
+      <div class="label">객단가</div>
+      <div class="value" th:text="${@fmt.won(r.average)}">0원</div>
+    </div>
+    <div class="card stat">
+      <div class="label">판매 수량</div>
+      <div class="value" th:text="${r.quantity} + '개'">0개</div>
+    </div>
+  </div>
+  <div class="card card-body stat-line">
+    <span>상품 합계 <strong th:text="${@fmt.won(r.subtotal)}">0원</strong></span>
+    <span>할인 <strong th:text="${@fmt.won(r.discount)}">0원</strong></span>
+    <span>포인트 사용 <strong th:text="${@fmt.won(r.pointsUsed)}">0원</strong></span>
+    <span>환불 <strong th:text="|${r.refundCount}건 · ${@fmt.won(r.refundAmount)}|">0건</strong></span>
+  </div>
+
+  <div class="empty card" style="margin-top:18px" th:if="${r.empty()}">이 기간에는 결제된 주문이 없습니다.</div>
+
+  <th:block th:unless="${r.empty()}">
+    <section class="card" style="margin-top:18px">
+      <div class="card-head">
+        <h2 th:text="${r.unit.name() == 'DAY' ? '일별 매출' : (r.unit.name() == 'WEEK' ? '주별 매출' : '월별 매출')}">일별 매출</h2>
+        <span class="muted small" th:text="|${r.from} ~ ${r.to}|">기간</span>
+      </div>
+      <div class="card-body">
+        <div class="vbars" th:classappend="${r.trend.size() > 31} ? 'dense'">
+          <div class="vbar" th:each="b : ${r.trend}" th:title="|${b.label}: ${@fmt.won(b.sales)} (${b.orderCount}건)|">
+            <span class="v" th:if="${r.trend.size() <= 14 and b.sales > 0}" th:text="${#numbers.formatInteger(b.sales / 1000, 1, 'COMMA')} + 'k'">0</span>
+            <div class="col"><div class="fill" th:style="|height:${b.percent()}%|"></div></div>
+            <span class="l" th:text="${b.label}">1/1</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid-2" style="margin-top:18px">
+      <section class="card">
+        <div class="card-head"><h2>메뉴별 판매</h2><span class="muted small">수량순 상위 15개 · 포인트 차감 전 금액</span></div>
+        <div class="card-body hbars">
+          <div class="hbar" th:each="m : ${r.menus}">
+            <span class="rank" th:text="${m.rank}">1</span>
+            <div class="hbar-main">
+              <div class="hbar-top"><span th:text="${m.menuName}">메뉴</span>
+                <span class="num muted small" th:text="|${m.quantity}개 · ${@fmt.won(m.sales)}|">0개</span></div>
+              <div class="track"><div class="fill" th:style="|width:${m.percent()}%|"></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="stack">
+        <section class="card">
+          <div class="card-head"><h2>결제수단</h2></div>
+          <div class="card-body hbars">
+            <div class="hbar" th:each="b : ${r.paymentMethods}">
+              <div class="hbar-main">
+                <div class="hbar-top"><span th:text="${b.label}">카드</span>
+                  <span class="num muted small" th:text="|${b.orderCount}건 · ${@fmt.won(b.sales)}|">0</span></div>
+                <div class="track"><div class="fill" th:style="|width:${b.percent()}%|"></div></div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="card">
+          <div class="card-head"><h2>요일별 매출</h2></div>
+          <div class="card-body">
+            <div class="vbars short">
+              <div class="vbar" th:each="b : ${r.weekdays}" th:title="|${b.label}: ${@fmt.won(b.sales)} (${b.orderCount}건)|">
+                <div class="col"><div class="fill" th:style="|height:${b.percent()}%|"></div></div>
+                <span class="l" th:text="${b.label}">월</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="card" style="margin-top:18px" th:unless="${r.hours.isEmpty()}">
+      <div class="card-head"><h2>시간대별 매출</h2><span class="muted small">결제 시각 기준</span></div>
+      <div class="card-body">
+        <div class="vbars short">
+          <div class="vbar" th:each="b : ${r.hours}" th:title="|${b.label}: ${@fmt.won(b.sales)} (${b.orderCount}건)|">
+            <span class="v" th:if="${b.orderCount > 0}" th:text="${b.orderCount} + '건'">0</span>
+            <div class="col"><div class="fill" th:style="|height:${b.percent()}%|"></div></div>
+            <span class="l" th:text="${b.label}">12시</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </th:block>
+</main>
+</body>
+</html>
